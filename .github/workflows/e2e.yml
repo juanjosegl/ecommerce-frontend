@@ -1,0 +1,150 @@
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Nightly run against the latest backend main, to catch contract breaks between the two repos.
+    - cron: "0 7 * * *"
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24
+  PNPM_VERSION: 11
+
+jobs:
+  playwright:
+    name: Playwright (desktop + mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ecommerce_user
+          POSTGRES_PASSWORD: ecommerce_pass
+          POSTGRES_DB: ecommerce_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ecommerce_user" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      E2E_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # Build before the backend is checked out: Next type-checks every .ts file in the workspace.
+      - name: Build the storefront
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3000
+
+      - name: Check out the backend
+        uses: actions/checkout@v4
+        with:
+          repository: juanjosegl/ecommerce-backend
+          path: backend
+
+      - name: Start the backend against throwaway Postgres and Redis
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://ecommerce_user:ecommerce_pass@localhost:5432/ecommerce_e2e
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: ci-only-secret
+          THROTTLE_DISABLED: "true"
+          FRONTEND_URL: http://localhost:3001
+          RESEND_API_KEY: re_ci_dummy
+          GOOGLE_CLIENT_ID: ci-client-id
+          GOOGLE_CLIENT_SECRET: ci-client-secret
+          GOOGLE_CALLBACK_URL: http://localhost:3000/auth/google/callback
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma db seed
+          pnpm build
+          nohup node dist/src/main > ../backend.log 2>&1 &
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/health
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright
+        run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: traces-and-logs
+          path: |
+            test-results
+            backend.log
+
+      - name: Job summary
+        if: always()
+        run: |
+          node -e '
+            const xml = require("fs").readFileSync("test-results/junit.xml", "utf8");
+            const head = xml.match(/<testsuites[^>]*>/)[0];
+            const a = Object.fromEntries([...head.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+            const lines = [
+              "### Playwright E2E",
+              "| Tests | Failures | Skipped | Duration |",
+              "|---|---|---|---|",
+              `| ${a.tests} | ${a.failures} | ${a.skipped} | ${Math.round(a.time)} s |`,
+              "",
+              "Known defects run as `test.fail()` tests tagged BUG-xxx (see docs/qa/bugs).",
+            ];
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          ' || echo "No JUnit report found" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish report to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: playwright
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
