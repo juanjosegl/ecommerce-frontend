@@ -30,6 +30,7 @@ import {
   deleteCategory,
   type Category,
 } from "@/lib/api/categories";
+import { apiMessage, httpStatus } from "@/lib/api-client";
 
 function flattenCategories(categories: Category[], depth = 0): (Category & { depth: number })[] {
   return categories.flatMap((cat) => [
@@ -72,8 +73,10 @@ export default function AdminCategoriesPage() {
       await deleteCategory(deletingId);
       toast.success(t("deleteSuccess"));
       loadCategories();
-    } catch {
-      toast.error(t("deleteSuccess"));
+    } catch (error) {
+      toast.error(t("deleteError"), {
+        description: httpStatus(error) === 409 ? apiMessage(error) : undefined,
+      });
     } finally {
       setDeletingId(null);
     }
@@ -123,6 +126,7 @@ export default function AdminCategoriesPage() {
                     <Button
                       variant="ghost"
                       size="icon-sm"
+                      aria-label={t("editNamed", { name: cat.name })}
                       onClick={() => handleEdit(cat)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -130,6 +134,7 @@ export default function AdminCategoriesPage() {
                     <Button
                       variant="ghost"
                       size="icon-sm"
+                      aria-label={t("deleteNamed", { name: cat.name })}
                       onClick={() => setDeletingId(cat.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5 text-destructive" />

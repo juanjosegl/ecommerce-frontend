@@ -25,6 +25,7 @@ Or register a new account, or sign in with Google.
 **Storefront**
 - Catalog with accent-insensitive search, sorting, and category filters that include subcategories
 - Product page with image gallery and a variant picker that keeps compatible choices (changing size keeps the color when that combination exists) and marks sold-out combinations
+- Cart that re-checks price and stock with the API and explains any change before the customer confirms
 - Cart with persisted state (`localStorage` via Zustand), product thumbnails, and quantities capped by stock (including what is already in the cart)
 - Checkout with validated Colombian shipping details (10-digit mobile starting with 3, department list) that creates a real transactional order
 - Order history with a status progress bar, line totals, shipping address and a confirmation banner after purchase
@@ -44,7 +45,7 @@ Or register a new account, or sign in with Google.
 - Product management: create/edit, dynamic variant fields, real image uploads to Cloudinary
 - Inventory management: register stock movements (IN/OUT) with required reason, view movement history per variant
 - Order management: expandable rows with items and shipping address; only valid status transitions are offered, and cancelling asks for confirmation because it restocks inventory
-- User management: create staff/admin accounts, change roles, deactivate users (with safeguards so an admin can't demote or deactivate themselves)
+- User management: create staff/admin accounts, change roles, deactivate and reactivate users (with safeguards so an admin can't demote or deactivate themselves)
 
 **Platform features**
 - Full i18n (Spanish/English) via `next-intl`, including a locale-prefixed route structure (`/es/...`, `/en/...`)

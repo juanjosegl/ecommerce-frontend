@@ -254,7 +254,12 @@
     "cancelOrderTitle": "¿Cancelar este pedido?",
     "cancelOrderDescription": "Las unidades vuelven al inventario y el pedido no se podrá reactivar.",
     "cancelOrderConfirm": "Cancelar pedido",
-    "revenue": "Ingresos (sin cancelados)"
+    "revenue": "Ingresos (sin cancelados)",
+    "deleteError": "No se pudo eliminar la categoría",
+    "editNamed": "Editar {name}",
+    "deleteNamed": "Eliminar {name}",
+    "reactivate": "Reactivar",
+    "userReactivated": "Usuario reactivado"
   },
   "home": {
     "heroDescription": "Básicos de buen corte y materiales nobles, en tallas y colores pensados para combinar entre sí.",
@@ -303,7 +308,9 @@
     "placing": "Confirmando…",
     "editCart": "Editar carrito",
     "orderError": "No se pudo crear el pedido",
-    "orderErrorHint": "Inténtalo de nuevo en unos segundos."
+    "orderErrorHint": "Inténtalo de nuevo en unos segundos.",
+    "cartChanged": "Tu carrito cambió",
+    "cartChangedHint": "Revisa el nuevo total y confirma otra vez."
   },
   "orders": {
     "title": "Mis pedidos",
@@ -335,5 +342,11 @@
     "phoneInvalid": "Escribe un celular de 10 dígitos que empiece por 3",
     "addressMin": "Escribe la dirección completa",
     "tooLong": "Es demasiado largo"
+  },
+  "cartChanges": {
+    "title": "Tu carrito cambió",
+    "price": "{name}: el precio pasó de {from} a {to}.",
+    "stock": "{name}: {count, plural, one {solo queda # unidad} other {solo quedan # unidades}} y ajustamos la cantidad.",
+    "removed": "{name} ya no está disponible y lo quitamos del carrito."
   }
 }

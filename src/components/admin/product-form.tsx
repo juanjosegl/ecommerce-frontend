@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { apiMessage, httpStatus } from "@/lib/api-client";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -86,8 +87,8 @@ export function ProductForm() {
       });
       toast.success(t("productCreated"));
       router.push(`/admin/products/${product.id}`);
-    } catch {
-      toast.error(tAuth("genericError"));
+    } catch (error) {
+      toast.error((httpStatus(error) === 409 && apiMessage(error)) || tAuth("genericError"));
     }
   };
 

@@ -38,12 +38,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AddVariantDialog } from "@/components/admin/add-variant-dialog";
 import { ImageManager } from "@/components/admin/image-manager";
 import {
-  getProductById,
+  getAdminProductById,
   updateProduct,
   updateVariant,
   type Product,
 } from "@/lib/api/products";
 import { getCategories, type Category } from "@/lib/api/categories";
+import { apiMessage, httpStatus } from "@/lib/api-client";
 
 function flattenCategories(
   categories: Category[],
@@ -86,7 +87,7 @@ export default function EditProductPage() {
   });
 
   const loadProduct = useCallback(() => {
-    getProductById(productId).then((data) => {
+    getAdminProductById(productId).then((data) => {
       setProduct(data);
       reset({
         name: data.name,
@@ -107,8 +108,8 @@ export default function EditProductPage() {
       await updateProduct(productId, data);
       toast.success(t("productUpdated"));
       loadProduct();
-    } catch {
-      toast.error(tAuth("genericError"));
+    } catch (error) {
+      toast.error((httpStatus(error) === 409 && apiMessage(error)) || tAuth("genericError"));
     }
   };
 
