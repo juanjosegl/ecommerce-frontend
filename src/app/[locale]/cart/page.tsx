@@ -8,6 +8,8 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CartChanges } from "@/components/cart-changes";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -20,6 +22,7 @@ export default function CartPage() {
   const hydrated = useHydrated();
   const { items, updateQuantity, removeItem, totalAmount, totalItems } = useCartStore();
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { changes } = useCartRefresh();
 
   const handleCheckout = () => {
     router.push(accessToken ? "/checkout" : "/login?next=/checkout");
@@ -30,6 +33,7 @@ export default function CartPage() {
       <Navbar />
       <main id="main" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
         <h1 className="text-4xl">{t("cartTitle")}</h1>
+        <CartChanges changes={changes} />
 
         {!hydrated ? (
           <Skeleton className="mt-10 h-40 w-full" />

@@ -21,21 +21,46 @@ test.describe("Admin panel", () => {
     await expect(page.getByRole("row", { name: new RegExp(name) })).toBeVisible();
   });
 
-  // BUG-007: the API answers 500 and the panel reports the failure as "Categoría eliminada".
+  // Regression test for BUG-007.
   test("deleting a category that still has products explains why it failed", async ({ page, api }) => {
-    test.fail(true, "BUG-007: category in use returns 500 and the UI shows a success message");
     const product = await api.createProduct();
     await page.goto("/es/admin/categories");
 
     const row = page.getByRole("row", { name: new RegExp(product.categoryName) });
-    await row.getByRole("button").last().click(); // icon-only delete button
+    await row.getByRole("button", { name: `Eliminar ${product.categoryName}` }).click();
     const deleted = page.waitForResponse((r) => r.request().method() === "DELETE");
     await page.getByRole("alertdialog").getByRole("button", { name: t.admin.confirm }).click();
 
     expect((await deleted).status()).toBe(409);
     const toast = page.locator("[data-sonner-toast]").first();
     await expect(toast).toBeVisible();
-    await expect(toast).not.toContainText(t.admin.deleteSuccess);
+    await expect(toast).toContainText(t.admin.deleteError);
+    await expect(toast).toContainText("la categoría tiene 1 producto");
     await expect(row).toBeVisible();
+  });
+
+  test("a deactivated product can still be opened and reactivated", async ({ page, api }) => {
+    const product = await api.createProduct();
+    await api.withdraw(product.id);
+    await page.goto(`/es/admin/products/${product.id}`);
+
+    await expect(page.getByLabel(t.admin.productName)).toHaveValue(product.name);
+    await page.getByRole("switch").first().click();
+    await page.getByRole("button", { name: t.common.save }).click();
+    await expect(page.getByText(t.admin.productUpdated)).toBeVisible();
+    expect(await api.stockOf(product.id)).toBe(5); // public endpoint serves it again
+  });
+
+  test("a deactivated user can be reactivated from the panel", async ({ page, api }) => {
+    const { user } = await api.registerCustomer();
+    await page.goto("/es/admin/users");
+    const row = page.getByRole("row", { name: new RegExp(user.email) });
+
+    await row.getByRole("button", { name: t.admin.deactivate }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: t.common.confirm }).click();
+    await expect(row.getByText(t.admin.inactive)).toBeVisible();
+
+    await row.getByRole("button", { name: t.admin.reactivate }).click();
+    await expect(row.getByText(t.admin.active, { exact: true })).toBeVisible();
   });
 });

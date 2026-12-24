@@ -1,6 +1,6 @@
 # Defect log
 
-Defects found while building the automated suites (2026-12-01). Each one is reproduced by an automated test that is marked as an **expected failure** (`it.failing` in Jest, `test.fail()` in Playwright) and tagged with its ID. CI stays green while the defect exists; when someone fixes it, that test turns red and tells them to remove the marker, so it becomes a permanent regression test.
+Defects found while building the automated suites (2026-12-01). **All 10 were fixed on 2026-12-24**; each report has a Resolution section. While a defect was open, its automated test was marked as an **expected failure** (`it.failing` in Jest, `test.fail()` in Playwright) and tagged with its ID. With the fixes in, the markers were removed and those tests are now permanent regression tests.
 
 | ID | Title | Severity | Priority | Component | Detected by |
 |---|---|---|---|---|---|
@@ -33,4 +33,4 @@ Every report follows the same structure: header table (severity, priority, statu
 ## Notes
 
 - All defects were reproduced on a local environment built from the repositories (`main` of both repos on 2026-12-01). None was reproduced against production, so that no test data was written there.
-- The root-cause sections point at the code, but the defects were deliberately left unfixed: fixing is out of scope for this QA pass, and the expected-failure tests show exactly when each one gets fixed.
+- The root-cause sections describe the code as it was on 2026-12-01, before the fixes.

@@ -254,7 +254,12 @@
     "cancelOrderTitle": "Cancel this order?",
     "cancelOrderDescription": "Units return to inventory and the order cannot be reopened.",
     "cancelOrderConfirm": "Cancel order",
-    "revenue": "Revenue (excl. cancelled)"
+    "revenue": "Revenue (excl. cancelled)",
+    "deleteError": "The category could not be deleted",
+    "editNamed": "Edit {name}",
+    "deleteNamed": "Delete {name}",
+    "reactivate": "Reactivate",
+    "userReactivated": "User reactivated"
   },
   "home": {
     "heroDescription": "Well-cut basics in honest materials, in sizes and colors designed to work together.",
@@ -303,7 +308,9 @@
     "placing": "Placing order…",
     "editCart": "Edit cart",
     "orderError": "We could not place your order",
-    "orderErrorHint": "Try again in a few seconds."
+    "orderErrorHint": "Try again in a few seconds.",
+    "cartChanged": "Your cart changed",
+    "cartChangedHint": "Check the new total and confirm again."
   },
   "orders": {
     "title": "My orders",
@@ -335,5 +342,11 @@
     "phoneInvalid": "Enter a 10-digit mobile number starting with 3",
     "addressMin": "Enter the full address",
     "tooLong": "That is too long"
+  },
+  "cartChanges": {
+    "title": "Your cart changed",
+    "price": "{name}: the price went from {from} to {to}.",
+    "stock": "{name}: {count, plural, one {only # unit is left} other {only # units are left}}, so we adjusted the quantity.",
+    "removed": "{name} is no longer available and was removed from your cart."
   }
 }

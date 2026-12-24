@@ -34,6 +34,13 @@ export async function updateUserRole(id: string, role: 'ADMIN' | 'CUSTOMER') {
   return data;
 }
 
+export async function reactivateUser(id: string) {
+  const { data } = await apiClient.patch<AdminUser>(`/users/${id}`, {
+    isActive: true,
+  });
+  return data;
+}
+
 export async function deactivateUser(id: string) {
   const { data } = await apiClient.delete<AdminUser>(`/users/${id}`);
   return data;

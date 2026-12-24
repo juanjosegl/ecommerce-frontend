@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { apiMessage, httpStatus } from "@/lib/api-client";
 import {
   Dialog,
   DialogContent,
@@ -83,8 +84,8 @@ export function CategoryFormDialog({
 
       onOpenChange(false);
       onSuccess();
-    } catch {
-      toast.error(tAuth("genericError"));
+    } catch (error) {
+      toast.error((httpStatus(error) === 409 && apiMessage(error)) || tAuth("genericError"));
     }
   };
 
