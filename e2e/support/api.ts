@@ -80,7 +80,7 @@ export class ShopApi {
   }
 
   /** Product with its own category and stock, so no test depends on (or drains) the demo catalog. */
-  async createProduct({ price = 50000, stock = 5 } = {}): Promise<SeededProduct> {
+  async createProduct({ price = 50000, stock = 5, label = "E2E Camiseta" } = {}): Promise<SeededProduct> {
     const token = await this.adminToken();
     const tag = uid();
     const categoryName = `E2E Categoria ${tag}`;
@@ -88,7 +88,7 @@ export class ShopApi {
       token,
       data: { name: categoryName },
     });
-    const name = `E2E Camiseta ${tag}`;
+    const name = `${label} ${tag}`;
     const sku = `E2E-${tag}`;
     const product = await this.call<{ id: string; variants: { id: string }[] }>(
       "post",
@@ -111,6 +111,10 @@ export class ShopApi {
       token: await this.adminToken(),
       data: { price },
     });
+  }
+
+  async withdraw(productId: string) {
+    await this.call("delete", `/products/${productId}`, { token: await this.adminToken() });
   }
 
   async removeStock(variantId: string, quantity: number) {

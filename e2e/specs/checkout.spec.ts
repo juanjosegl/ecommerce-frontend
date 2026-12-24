@@ -64,7 +64,7 @@ test.describe("Checkout", () => {
     expect(orderCalls).toHaveLength(0);
   });
 
-  test("if stock runs out before paying, the order fails and the cart is kept", async ({
+  test("if stock runs out while paying, no order is sent until the customer confirms again", async ({
     page,
     api,
     productPage,
@@ -75,18 +75,22 @@ test.describe("Checkout", () => {
     await productPage.goto(product.id);
     await productPage.add(2);
 
-    // Someone else buys one unit meanwhile.
-    await api.removeStock(product.variantId, 1);
-
     await checkoutPage.goto();
     await checkoutPage.fill(VALID_SHIPPING);
+    await expect(checkoutPage.total).toHaveText(formatCurrency(100000));
+
+    // Someone else buys one unit meanwhile.
+    await api.removeStock(product.variantId, 1);
     await checkoutPage.placeOrder.click();
 
-    await expect(page.getByText(t.checkout.orderError)).toBeVisible();
-    await expect(page.getByText(/Stock insuficiente/)).toBeVisible();
+    await expect(page.getByText(/solo queda 1 unidad/)).toBeVisible();
+    await expect(checkoutPage.total).toHaveText(formatCurrency(50000));
     await expect(page).toHaveURL(/\/es\/checkout$/);
-    await expect(checkoutPage.placeOrder).toBeEnabled();
     expect(await api.stockOf(product.id)).toBe(1);
+
+    await checkoutPage.placeOrder.click();
+    await expect(page).toHaveURL(/\/es\/orders\?placed=/);
+    expect(await api.stockOf(product.id)).toBe(0);
   });
 
   test("checkout with an empty cart offers to keep shopping", async ({ page, api }) => {
@@ -96,9 +100,61 @@ test.describe("Checkout", () => {
     await expect(page.getByRole("link", { name: t.catalog.startShopping })).toBeVisible();
   });
 
-  // BUG-004: the cart keeps the price from when the item was added; the backend charges today's price.
+  test("a product withdrawn from the shop leaves the cart with a notice", async ({ page, api, productPage, cartPage }) => {
+    const product = await api.createProduct();
+    await productPage.goto(product.id);
+    await productPage.add();
+    await api.withdraw(product.id);
+
+    await cartPage.goto();
+    await expect(page.getByText(`${product.name} ya no está disponible`)).toBeVisible();
+    await expect(cartPage.emptyState).toBeVisible();
+  });
+
+  test("a price change while filling in the form must be confirmed again", async ({
+    page,
+    api,
+    productPage,
+    checkoutPage,
+  }) => {
+    const product = await api.createProduct({ price: 50000, stock: 5 });
+    const session = await api.registerCustomer();
+    await signInAs(page, session);
+    await productPage.goto(product.id);
+    await productPage.add();
+    await checkoutPage.goto();
+    await checkoutPage.fill(VALID_SHIPPING);
+    await expect(checkoutPage.total).toHaveText(formatCurrency(50000));
+
+    await api.setPrice(product.variantId, 65000);
+    await checkoutPage.placeOrder.click();
+
+    await expect(checkoutPage.total).toHaveText(formatCurrency(65000));
+    await expect(page.getByText(/el precio pasó de/)).toBeVisible();
+    expect(await api.myOrders(session.accessToken)).toHaveLength(0);
+
+    await checkoutPage.placeOrder.click();
+    await expect(page).toHaveURL(/\/es\/orders\?placed=/);
+    const [order] = await api.myOrders(session.accessToken);
+    expect(Number(order.totalAmount)).toBe(65000);
+  });
+
+  test("a long product name does not push the page sideways", async ({ page, api, productPage, checkoutPage }) => {
+    const product = await api.createProduct({ label: "E2E Camiseta oversize de algodón orgánico con cuello redondo" });
+    await signInAs(page, await api.registerCustomer());
+    await productPage.goto(product.id);
+    await productPage.add();
+    await checkoutPage.goto();
+    await expect(checkoutPage.total).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  // Regression test for BUG-004.
   test("the total shown before confirming is the total charged", async ({ page, api, productPage, checkoutPage }) => {
-    test.fail(true, "BUG-004: cart and checkout show stale prices");
     const product = await api.createProduct({ price: 50000, stock: 5 });
     const session = await api.registerCustomer();
     await signInAs(page, session);
@@ -108,6 +164,7 @@ test.describe("Checkout", () => {
     await api.setPrice(product.variantId, 65000);
 
     await checkoutPage.goto();
+    await expect(page.getByText(/el precio pasó de/)).toBeVisible();
     const shown = await checkoutPage.total.textContent();
     await checkoutPage.fill(VALID_SHIPPING);
     await checkoutPage.placeOrder.click();
