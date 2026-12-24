@@ -60,9 +60,8 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/\/es\/admin$/);
   });
 
-  // BUG-010: the demo customer advertised on the login page is not created by the seed.
+  // Regression test for BUG-010.
   test("the demo customer button signs in to a working account", async ({ page, loginPage }) => {
-    test.fail(true, "BUG-010: demo customer missing from prisma/seed.ts");
     await loginPage.goto();
     await page.getByRole("button", { name: t.auth.demoCustomer, exact: true }).click();
     await loginPage.submit.click();

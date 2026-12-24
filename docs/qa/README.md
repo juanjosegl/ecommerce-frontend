@@ -6,7 +6,7 @@ Automated and manual testing for the AM Shop storefront and its API: end-to-end 
 |---|---|
 | [Test plan](TEST-PLAN.md) | What is tested, how, with which techniques and tools, and when a build may ship |
 | [Test summary report](TEST-SUMMARY-REPORT.md) | What happened in the last test cycle: results, performance numbers, risks, recommendation |
-| [Defect log](bugs/README.md) | 10 defects with steps to reproduce, evidence and root-cause analysis |
+| [Defect log](bugs/README.md) | 10 defects, all fixed, with steps to reproduce, evidence, root-cause analysis and resolution |
 
 **Live reports** (rebuilt by CI on every push to `main`):
 
@@ -17,10 +17,10 @@ Automated and manual testing for the AM Shop storefront and its API: end-to-end 
 
 ```
                  ┌───────────────┐
-                 │  E2E (30 × 2) │  Playwright · this repo · e2e/
+                 │  E2E (35 × 2) │  Playwright · this repo · e2e/
                  ├───────────────┤
              ┌───┴───────────────┴───┐
-             │    API tests (89)     │  Jest + Supertest · backend · test/api/
+             │    API tests (95)     │  Jest + Supertest · backend · test/api/
              ├───────────────────────┤
          ┌───┴───────────────────────┴───┐
          │       Unit tests (11)         │  Jest / node:test · both repos
@@ -36,7 +36,7 @@ Most checks live at the API level, where they are fast (the whole API suite runs
 - **Each test owns its data.** Tests create their own customer, category, product and stock through the API, tagged with a random id. They never depend on the demo catalog, so they run in parallel and in any order.
 - **Page Object Model.** `e2e/pages/*` wrap each screen; specs read as user journeys.
 - **Selectors by role and label, text from the app's own translations.** `getByRole("button", { name: t.checkout.placeOrder })` uses `src/messages/es.json`, so a copy change never breaks a test, and a control without an accessible name cannot be selected (an accessibility check for free).
-- **Known defects stay visible.** Each confirmed bug has a test marked as an expected failure (`test.fail()` / `it.failing`) and tagged `BUG-xxx`. CI stays green; when the bug is fixed, the test turns red to remind you to remove the marker.
+- **Known defects stay visible.** Each open bug has a test marked as an expected failure (`test.fail()` / `it.failing`) and tagged `BUG-xxx`. CI stays green; when the bug is fixed, the test turns red to remind you to remove the marker.
 - **Safe by default.** The API suite refuses to run against a non-local database, and the k6 script refuses non-local URLs unless `ALLOW_REMOTE=true`.
 
 ## Run everything locally

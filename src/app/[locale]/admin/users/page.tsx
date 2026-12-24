@@ -37,6 +37,7 @@ import {
   getUsers,
   updateUserRole,
   deactivateUser,
+  reactivateUser,
   type AdminUser,
 } from "@/lib/api/users";
 import { formatDate } from "@/lib/format";
@@ -68,6 +69,16 @@ export default function AdminUsersPage() {
     try {
       await updateUserRole(userId, role);
       toast.success(t("userUpdated"));
+      loadUsers();
+    } catch {
+      toast.error(tAuth("genericError"));
+    }
+  };
+
+  const handleReactivate = async (userId: string) => {
+    try {
+      await reactivateUser(userId);
+      toast.success(t("userReactivated"));
       loadUsers();
     } catch {
       toast.error(tAuth("genericError"));
@@ -163,10 +174,14 @@ export default function AdminUsersPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={!user.isActive || user.id === currentUser?.id}
-                      onClick={() => setDeactivatingId(user.id)}
+                      disabled={user.id === currentUser?.id}
+                      onClick={() =>
+                        user.isActive
+                          ? setDeactivatingId(user.id)
+                          : handleReactivate(user.id)
+                      }
                     >
-                      {t("deactivate")}
+                      {user.isActive ? t("deactivate") : t("reactivate")}
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -8,6 +8,8 @@
 | Environment | Local: Windows 11, Node 24, Docker Postgres 16 + Redis 7, storefront as a production build (`next start`). The same suites run in GitHub Actions on every push. |
 | Author | Juan Jose Gutierrez |
 
+> **Update, 2026-12-24: all 10 defects are fixed.** The re-test ran on the fix branches: 95 of 95 API tests and 66 of 66 E2E tests passed (4 more skipped by design, admin on mobile), with no expected failures left. The re-test also found and fixed a layout problem: on phones, a long product name pushed the checkout form off the screen. Load tests were not repeated. The rest of this report describes the 2026-12-01 cycle as it was.
+
 ## 1. Summary
 
 The critical journeys — register, log in, browse, add to cart, check out, and see the order — **work end to end**, and the API held up well under load (0 errors across ~15,600 requests, p95 under 250 ms even at 170 concurrent users).
@@ -95,4 +97,5 @@ Full reports, with steps, evidence and root-cause analysis: [defect log](bugs/RE
 
 | Role | Name | Decision |
 |---|---|---|
-| QA | Juan Jose Gutierrez | Conditional pass: release after BUG-001 and BUG-004 are fixed |
+| QA (2026-12-01) | Juan Jose Gutierrez | Conditional pass: release after BUG-001 and BUG-004 are fixed |
+| QA (2026-12-24) | Juan Jose Gutierrez | Pass: all 10 defects fixed and re-tested |

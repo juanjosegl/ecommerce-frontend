@@ -41,6 +41,12 @@ export async function getProductById(id: string) {
   return data;
 }
 
+/** Admin view: also returns deactivated products and variants. */
+export async function getAdminProductById(id: string) {
+  const { data } = await apiClient.get<Product>(`/products/admin/${id}`);
+  return data;
+}
+
 export interface CreateVariantPayload {
   sku: string;
   attributes: Record<string, string>;

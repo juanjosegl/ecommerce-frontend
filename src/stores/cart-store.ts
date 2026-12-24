@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { getProductById } from '@/lib/api/products';
+import { httpStatus } from '@/lib/api-client';
+import { reconcileCart, type CartChange } from '@/lib/cart';
 
 export interface CartItem {
   variantId: string;
@@ -19,6 +22,8 @@ interface CartState {
   updateQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
   clearCart: () => void;
+  /** Re-reads price and stock from the API; resolves with what changed. */
+  refresh: () => Promise<CartChange[]>;
   totalItems: () => number;
   totalAmount: () => number;
 }
@@ -36,12 +41,12 @@ export const useCartStore = create<CartState>()(
         if (existing) {
           const newQuantity = Math.min(
             existing.quantity + item.quantity,
-            existing.maxStock,
+            item.maxStock,
           );
           set({
             items: get().items.map((i) =>
               i.variantId === item.variantId
-                ? { ...i, quantity: newQuantity }
+                ? { ...i, ...item, quantity: newQuantity }
                 : i,
             ),
           });
@@ -74,6 +79,23 @@ export const useCartStore = create<CartState>()(
       },
 
       clearCart: () => set({ items: [] }),
+
+      refresh: async () => {
+        const ids = [...new Set(get().items.map((i) => i.productId))];
+        const entries = await Promise.all(
+          ids.map(async (id) => {
+            try {
+              return [id, await getProductById(id)] as const;
+            } catch (error) {
+              if (httpStatus(error) === 404) return [id, null] as const;
+              throw error;
+            }
+          }),
+        );
+        const { items, changes } = reconcileCart(get().items, new Map(entries));
+        set({ items });
+        return changes;
+      },
 
       totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
 
