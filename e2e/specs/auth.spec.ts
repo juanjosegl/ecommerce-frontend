@@ -122,6 +122,10 @@ test.describe("Session and protected routes", () => {
     await page.getByRole("menuitem", { name: t.nav.logout }).click();
 
     await expect(page.getByRole("link", { name: t.nav.login })).toBeVisible();
+
+    // The signed-out header is the widest one: it must still fit a narrow phone.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(page.getByRole("link", { name: t.nav.login })).toBeInViewport({ ratio: 1 });
     const stored = await page.evaluate(() => localStorage.getItem("auth-storage"));
     expect(JSON.parse(stored ?? "{}").state?.accessToken ?? null).toBeNull();
   });
