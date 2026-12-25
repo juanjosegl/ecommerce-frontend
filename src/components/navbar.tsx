@@ -43,7 +43,7 @@ export function Navbar() {
       >
         {t("skipToContent")}
       </a>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="shrink-0 whitespace-nowrap font-heading text-2xl leading-none">
             AM Shop
@@ -112,7 +112,9 @@ export function Navbar() {
             </DropdownMenu>
           ) : (
             <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), "ml-1")}>
-              {t("login")}
+              {/* Below 410px the label does not fit next to the other controls. */}
+              <User className="size-[1.1rem] min-[410px]:hidden" aria-hidden />
+              <span className="max-[410px]:sr-only">{t("login")}</span>
             </Link>
           )}
         </div>
