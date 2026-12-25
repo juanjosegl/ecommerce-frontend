@@ -1,5 +1,35 @@
 # AM Shop — E-Commerce Storefront & Admin Panel
 
+![AM Shop: "Si el precio cambia, te enteras antes de comprar". Un celular muestra el carrito con el aviso de que una camiseta pasó de $50.000 a $65.000, junto al catálogo de la tienda.](docs/cover.jpg)
+
+## La historia en un minuto
+
+Imagina que agregas una camiseta de $50.000 al carrito y te vas a almorzar. Mientras comes, la tienda le sube el precio. Vuelves, tu pantalla sigue diciendo $50.000, confirmas... y el pedido queda en $65.000.
+
+Eso pasaba en esta tienda, y la construí yo. Lo descubrí cuando dejé de usarla como su creador y empecé a probarla como un cliente distraído. Así aparecieron [10 fallas](docs/qa/bugs/README.md), y las 10 están corregidas.
+
+Ahora, si algo cambia mientras no miras, la tienda te lo dice, te muestra el nuevo total y espera a que decidas.
+
+### ¿Qué es AM Shop?
+
+Una tienda de ropa y accesorios que funciona de verdad: buscas, eliges talla y color, armas el carrito y haces el pedido. Detrás hay un panel donde el dueño maneja productos, inventario y pedidos.
+
+Es un proyecto de portafolio, así que puedes comprar sin miedo: no se cobra ni se envía nada.
+
+### Tres cosas que cuida
+
+- **No vende lo que no hay.** Si dos personas quieren la última camiseta al mismo tiempo, solo una se la lleva.
+- **No cambia el precio en silencio.** Si subió o bajó, te enteras antes de confirmar.
+- **Se revisa sola.** Cada vez que actualizo la tienda, un programa la recorre como lo haría un cliente: 35 situaciones distintas, en computador y en celular. Otras 95 pruebas revisan la parte que no se ve.
+
+### Pruébala
+
+**[Entra a la tienda](https://ecommerce-frontend-ivory-nu.vercel.app/es)** y agrega algo al carrito. Para hacer un pedido, usa la [cuenta de cliente de prueba](#demo-accounts). Si llevaba rato sin visitas, puede tardar cerca de un minuto en despertar.
+
+---
+
+## Technical overview
+
 A fully bilingual, light/dark-mode e-commerce frontend built with Next.js 16 and a Base UI–based design system, consuming a real NestJS backend (transactions, RBAC, caching, background jobs). Built as a portfolio piece to demonstrate production-level frontend architecture, not just static UI.
 
 **Live site:** https://ecommerce-frontend-ivory-nu.vercel.app
