@@ -148,8 +148,8 @@ Deployed on [Vercel](https://vercel.com) with a single environment variable (`NE
 [![E2E](https://github.com/juanjosegl/ecommerce-frontend/actions/workflows/e2e.yml/badge.svg)](https://github.com/juanjosegl/ecommerce-frontend/actions/workflows/e2e.yml)
 [![QA (API + load)](https://github.com/juanjosegl/ecommerce-backend/actions/workflows/qa.yml/badge.svg)](https://github.com/juanjosegl/ecommerce-backend/actions/workflows/qa.yml)
 
-- **End-to-end (Playwright):** 30 scenarios on desktop and mobile Chromium covering login, registration, protected routes, catalog search, cart, checkout and the admin panel, against a production build and the real API. Page Object Model, role/label selectors, text taken from the app's own translations. `pnpm test:e2e`
-- **API (Jest + Supertest):** 89 tests in the backend repo, through the real Nest pipeline against PostgreSQL and Redis.
+- **End-to-end (Playwright):** 35 scenarios on desktop and mobile Chromium covering login, registration, protected routes, catalog search, cart, checkout and the admin panel, against a production build and the real API. Page Object Model, role/label selectors, text taken from the app's own translations. `pnpm test:e2e`
+- **API (Jest + Supertest):** 95 tests in the backend repo, through the real Nest pipeline against PostgreSQL and Redis.
 - **Load (k6):** catalog browsing + checkout with `smoke`, `load` and `stress` profiles and SLO thresholds.
 - **CI:** GitHub Actions runs everything on each PR, push and nightly, and publishes the HTML reports to GitHub Pages.
 - **Documentation:** [test plan](docs/qa/TEST-PLAN.md) (ISO 29119 / ISTQB structure), [test summary report](docs/qa/TEST-SUMMARY-REPORT.md) and a [defect log](docs/qa/bugs/README.md) with 10 bugs found, each with steps, evidence, root cause and a regression test.
